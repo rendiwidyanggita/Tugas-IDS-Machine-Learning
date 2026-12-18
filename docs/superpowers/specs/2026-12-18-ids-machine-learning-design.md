@@ -34,4 +34,4 @@ Susun sampul, pendahuluan, dataset dan eksplorasi, metode, hasil dan pembahasan,
 | Dokumentasikan cara menjalankan | `docs(readme): tulis panduan menjalankan proyek` |
 | Masukkan sumber laporan dan PDF | `docs(report): tambahkan laporan eksperimen IDS` |
 
-Kerjakan dan cek satu tahap pada satu waktu. Buat commit untuk satu tanggung jawab logis setelah instruksi eksplisit pengguna. Lakukan push ke `origin/main` setelah pengujian akhir lulus dan pengguna memberi instruksi eksplisit untuk push.
+Kerjakan dan cek satu tahap pada satu waktu. Setelah tahap itu lulus pemeriksaan, buat satu commit untuk tanggung jawab logisnya dan push ke `origin/main` sesuai instruksi pengguna. Jalankan pemeriksaan akhir untuk memastikan semua hasil sudah terunggah.

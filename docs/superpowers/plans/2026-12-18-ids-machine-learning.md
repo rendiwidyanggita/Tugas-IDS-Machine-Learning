@@ -16,7 +16,7 @@ Python 3.14, Jupyter, pandas, scikit-learn, matplotlib, seaborn, Pandoc, dan LaT
 
 [Rancangan eksperimen](../specs/2026-12-18-ids-machine-learning-design.md)
 
-Gunakan data latih sebagai sumber pemetaan kategori dan aturan pemilihan fitur. Pakai data uji dari arsip Kaggle untuk evaluasi. Kerjakan satu perubahan logis per tahap. Setiap commit menggunakan deskripsi bahasa Indonesia dan memerlukan instruksi eksplisit. Push ke `origin/main` dilakukan setelah seluruh pemeriksaan lulus dan ada instruksi eksplisit untuk push.
+Gunakan data latih sebagai sumber pemetaan kategori dan aturan pemilihan fitur. Pakai data uji dari arsip Kaggle untuk evaluasi. Kerjakan satu perubahan logis per tahap. Setelah setiap tahap lulus pemeriksaan, buat commit dengan deskripsi bahasa Indonesia dan push ke `origin/main` sesuai instruksi pengguna.
 
 ## Tahap pengerjaan
 
