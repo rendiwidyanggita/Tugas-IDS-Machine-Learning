@@ -60,7 +60,7 @@ Gunakan data latih sebagai sumber pemetaan kategori dan aturan pemilihan fitur. 
 
 - [ ] Tulis `README.md` dengan versi Python, cara mengunduh kedua CSV, langkah pemasangan, langkah menjalankan notebook, dan tautan laporan. Uji urutan perintahnya dari root proyek.
 - Pesan commit `docs(readme): tulis panduan menjalankan proyek`.
-- [ ] Susun `docs/laporan-ids.md` dan render menjadi `docs/laporan-ids.pdf`. Gunakan data dari notebook yang telah dijalankan dan identitas sampul dari PDF Smart Contract yang diberikan pengguna. Cocokkan angka, judul gambar, tautan, dan tampilan halaman PDF.
+- [ ] Susun `docs/laporan-ids.tex` dan render menjadi `docs/laporan-ids.pdf`. Gunakan data dari notebook yang telah dijalankan, identitas sampul, dan format laporan Smart Contract. Cocokkan angka, judul gambar, tautan, dan tampilan halaman PDF.
 - Pesan commit `docs(report): tambahkan laporan eksperimen IDS`.
 
 Untuk menjalankan notebook tanpa antarmuka grafis dari root proyek, simpan hasil eksekusi di direktori sementara.

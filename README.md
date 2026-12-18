@@ -35,10 +35,13 @@ Pelatihan dapat memakan beberapa menit. Notebook menghasilkan tabel metrik dan d
 ## Laporan
 
 - [Laporan PDF](docs/laporan-ids.pdf)
-- [Sumber laporan](docs/laporan-ids.md)
+- [Sumber LaTeX](docs/laporan-ids.tex)
+- [Data referensi](docs/laporan-ids.bib)
 
-Untuk merender ulang PDF dengan grafik yang sudah tersedia, gunakan Pandoc dan XeLaTeX dari root proyek. Pastikan Times New Roman tersedia di lingkungan yang menjalankan XeLaTeX.
+Untuk merender ulang PDF, gunakan Latexmk, XeLaTeX, Biber, dan paket `biblatex-ieee`. Pastikan Times New Roman tersedia di lingkungan yang menjalankan XeLaTeX. Jalankan perintah berikut dari root proyek.
 
 ```bash
-pandoc docs/laporan-ids.md --pdf-engine=xelatex --resource-path=docs   -o docs/laporan-ids.pdf
+build_dir="$(mktemp -d)"
+(cd docs && latexmk -xelatex -outdir="$build_dir" laporan-ids.tex) &&
+  cp "$build_dir/laporan-ids.pdf" docs/laporan-ids.pdf
 ```

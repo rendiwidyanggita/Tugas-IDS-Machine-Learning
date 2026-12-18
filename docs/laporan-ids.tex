@@ -1,0 +1,238 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper,oneside]{article}
+
+% Tipografi, margin, dan gaya sitasi diadaptasi dari template Annapurna.
+\usepackage[english,indonesian]{babel}
+\usepackage[left=4cm,right=3cm,top=3cm,bottom=3cm]{geometry}
+\usepackage{graphicx,booktabs,longtable,array,calc,float}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\emergencystretch=2em
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\fontsize{14}{17}\selectfont\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\usepackage{csquotes}
+\DeclareQuoteAlias{american}{indonesian}
+\usepackage[backend=biber,style=ieee,language=english,sorting=none]{biblatex}
+\DeclareLanguageMapping{indonesian}{english}
+\DeclareFieldFormat[article]{eid}{Art\adddot\addspace no\adddot\addnbspace#1}
+\DeclareFieldFormat{url}{[Online]\adddot\addspace Available\addcolon\addspace\url{#1}}
+\addbibresource{laporan-ids.bib}
+\usepackage[hidelinks,bookmarksnumbered,pdftitle={Tugas IDS dengan Machine Learning},pdfauthor={Rendi Widya Anggita},pdflang={id-ID}]{hyperref}
+\usepackage{bookmark}
+\urlstyle{same}
+
+\begin{document}
+
+\pagenumbering{roman}
+\begin{titlepage}
+  \centering
+  \singlespacing
+  \vspace*{3cm}
+  {\fontsize{20}{24}\selectfont\bfseries IDS dengan Machine Learning\par}
+  \vspace{2.4cm}
+  \begin{tabular}{@{}l@{\enspace:\enspace}l@{}}
+    Nama  & Rendi Widya Anggita \\
+    NIM   & 2311102278 \\
+    Kelas & S1IF-11-01
+  \end{tabular}
+  \par\vspace{1.2cm}
+  \includegraphics[width=3.6cm]{figures/logo-telkom.png}\par
+  \vfill
+  {\bfseries Program Studi S1 Teknik Informatika\par
+  Universitas Telkom Kampus Purwokerto\par
+  2026\par}
+  \vspace{1cm}
+\end{titlepage}
+\pagenumbering{arabic}
+
+\section{Pendahuluan}\label{pendahuluan}
+
+\emph{Intrusion detection system} (IDS) membantu menemukan aktivitas jaringan atau sistem yang mengindikasikan insiden keamanan \cite{nist2007}. Dalam laporan ini, fungsi deteksi diuji dengan mengklasifikasikan catatan koneksi berlabel ke dalam lima kelas. Pengujian dilakukan secara luring menggunakan pasangan data latih dan data uji yang disediakan.
+
+Eksperimen mengikuti alur pada \emph{notebook} \emph{Understanding Intrusion detection}. Pertanyaan yang diuji adalah bagaimana seleksi fitur memengaruhi akurasi, \emph{macro F1}, dan waktu pelatihan, serta model mana yang memberi hasil tertinggi pada data uji \cite{thatipelli}.
+
+\section{Dataset dan eksplorasi}\label{dataset-dan-eksplorasi}
+
+Eksperimen menggunakan dua berkas CSV dari himpunan data \emph{intrusion detection} versi 1. Data latih berisi 125.973 koneksi dan data uji berisi 10.000 koneksi. Setelah kolom indeks tambahan pada data uji dibuang, kedua set memiliki skema yang sama, yaitu 41 fitur dan satu label xAttack. Pemeriksaan saat membaca CSV juga mengonfirmasi bahwa kedua set lengkap dan memuat kelima kelas \cite{kaggledata}.
+
+\begin{singlespace}
+\small
+\begin{longtable}[]{@{}lrr@{}}
+\caption{Distribusi kelas pada data latih dan data uji.}\\
+\toprule\noalign{}
+Kelas & Data latih & Data uji \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+dos & 45.927 & 3.332 \\
+normal & 67.343 & 4.329 \\
+probe & 11.656 & 1.053 \\
+r2l & 995 & 1.199 \\
+u2r & 52 & 87 \\
+\end{longtable}
+\end{singlespace}
+
+Contoh fitur adalah duration untuk durasi koneksi, protocol\_type dan service untuk kategori protokol dan layanan, serta src\_bytes dan dst\_bytes untuk jumlah byte. Distribusi kelas timpang, terutama karena kelas u2r hanya memiliki 52 contoh latih dan r2l memiliki 995. Akurasi total karena itu dilengkapi dengan \emph{macro F1} dan tabel hasil per kelas.
+
+\clearpage
+
+\section{Metode}\label{metode}
+
+\subsection{Transformasi fitur dan label}\label{transformasi-fitur-dan-label}
+
+Kolom xAttack dipisahkan sebagai target. Pengodean \emph{one-hot} mengubah protocol\_type, service, dan flag menjadi kolom indikator. Kategori dan pemetaan label dipelajari dari data latih lalu diterapkan pada data uji. Kategori baru pada data uji menghasilkan nol untuk semua indikator kategori pada fitur itu.
+
+Fitur num\_outbound\_cmds konstan pada data latih, sehingga dikeluarkan dari kedua set. Setelah pengodean, varian awal memuat 114 fitur. Setiap keputusan transformasi dan seleksi fitur diambil dari data latih.
+
+\subsection{Varian fitur}\label{varian-fitur}
+
+\begin{singlespace}
+\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2857}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0714}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6429}}@{}}
+\caption{Varian dan aturan seleksi fitur.}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Varian
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Fitur
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Aturan
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Fitur awal & 114 & Seluruh fitur hasil transformasi yang bervariasi. \\
+Variasi rendah & 105 & Keluarkan sembilan fitur numerik dengan simpangan baku terkecil. Pertahankan indikator diskret sesuai referensi. \\
+Kepentingan dan korelasi & 21 & Gabungkan hingga 12 fitur berkepentingan positif teratas dari tiap ensemble. Dari 25 kandidat, utamakan rata-rata kepentingan tertinggi dan keluarkan fitur dengan korelasi absolut di atas 0,90 terhadap fitur terpilih. \\
+\end{longtable}
+\end{singlespace}
+
+\subsection{Pelatihan dan evaluasi}\label{pelatihan-dan-evaluasi}
+
+AdaBoost, Random Forest, Extra Trees, dan Gradient Boosting dilatih pada ketiga varian. MLP dengan dua lapisan tersembunyi berukuran 64 dan 32 neuron ditambahkan pada varian terakhir, dengan standardisasi dan \emph{early stopping}. Jumlah estimator ditetapkan sebanyak 100 untuk AdaBoost, 10 untuk Random Forest dan Extra Trees, serta 200 untuk Gradient Boosting. Bilangan awal acak 42 digunakan untuk mengulang eksperimen.
+
+Dalam notebook Kaggle, percobaan regresi linear dinilai dengan R². Laporan ini membandingkan pengklasifikasi menggunakan metrik klasifikasi \cite{thatipelli,sklearnmetrics}.
+
+Akurasi adalah proporsi prediksi yang benar. \emph{Macro F1} adalah rata-rata F1 per kelas dengan bobot yang sama. Waktu pelatihan mengukur pemanggilan fit, termasuk standardisasi internal untuk MLP. Pengukuran memakai Ryzen 5 5600H, Python 3.14.4, dan scikit-learn 1.10.0 dengan satu utas numerik \cite{sklearnmetrics}.
+
+\clearpage
+
+\section{Hasil dan pembahasan}\label{hasil-dan-pembahasan}
+
+\subsection{Perbandingan model}\label{perbandingan-model}
+
+\begin{singlespace}
+\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3294}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2706}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1059}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1176}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1765}}@{}}
+\caption{Hasil evaluasi pada 10.000 data uji.}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Varian
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Akurasi
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\emph{Macro F1}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Latih (detik)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Fitur awal & Extra Trees & 77,46\% & 0,5269 & 1,053 \\
+Fitur awal & Gradient Boosting & 75,94\% & 0,5497 & 31,705 \\
+Fitur awal & AdaBoost & 75,94\% & 0,5276 & 134,762 \\
+Fitur awal & Random Forest & 74,33\% & 0,4884 & 0,815 \\
+Variasi rendah & Gradient Boosting & 77,23\% & 0,4992 & 31,313 \\
+Variasi rendah & Extra Trees & 76,38\% & 0,5095 & 1,048 \\
+Variasi rendah & AdaBoost & 74,75\% & 0,4872 & 122,721 \\
+Variasi rendah & Random Forest & 73,21\% & 0,4610 & 0,721 \\
+Kepentingan dan korelasi & MLP & 75,51\% & 0,5362 & 10,228 \\
+Kepentingan dan korelasi & AdaBoost & 74,94\% & 0,5027 & 53,650 \\
+Kepentingan dan korelasi & Extra Trees & 74,91\% & 0,4823 & 0,404 \\
+Kepentingan dan korelasi & Random Forest & 74,73\% & 0,4774 & 0,523 \\
+Kepentingan dan korelasi & Gradient Boosting & 74,34\% & 0,4738 & 31,335 \\
+\end{longtable}
+\end{singlespace}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio,alt={Akurasi dan macro F1 untuk 13 kombinasi model dan varian.}]{figures/perbandingan-model.png}
+\caption{Akurasi dan \emph{macro F1} untuk 13 kombinasi model dan varian.}
+\end{figure}
+
+\clearpage
+
+\subsection{Model dengan akurasi tertinggi}\label{model-dengan-akurasi-tertinggi}
+
+Extra Trees pada varian Fitur awal memperoleh akurasi 77,46\% dengan 7.746 prediksi benar. \emph{Macro F1} tertinggi adalah 0,5497, dicapai Gradient Boosting pada varian Fitur awal.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\linewidth,height=\textheight,keepaspectratio,alt={Confusion matrix Extra Trees, varian Fitur awal, pada 10.000 data uji.}]{figures/confusion-matrix.png}
+\caption{Confusion matrix Extra Trees, varian Fitur awal, pada 10.000 data uji.}
+\end{figure}
+
+\begin{singlespace}
+\small
+\begin{longtable}[]{@{}lrrrr@{}}
+\caption{Metrik per kelas Extra Trees pada varian fitur awal.}\\
+\toprule\noalign{}
+Kelas & Presisi & Recall & F1 & Jumlah uji \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+dos & 0,961 & 0,814 & 0,881 & 3.332 \\
+normal & 0,681 & 0,967 & 0,800 & 4.329 \\
+probe & 0,806 & 0,706 & 0,752 & 1.053 \\
+r2l & 0,963 & 0,086 & 0,158 & 1.199 \\
+u2r & 0,500 & 0,023 & 0,044 & 87 \\
+\end{longtable}
+\end{singlespace}
+
+\emph{Recall} kelas r2l adalah 8,59\%, sedangkan \emph{recall} u2r adalah 2,30\%. Sebanyak 1.095 koneksi r2l dan 74 koneksi u2r diprediksi sebagai normal. Kesalahan itu penting pada IDS karena koneksi berlabel anomali dapat terlewat. \emph{Macro F1} memberi kelima kelas bobot yang sama sehingga kesalahan kelas langka ikut tercermin dalam skor ringkasan.
+
+\clearpage
+\subsection{Perbandingan dengan \emph{notebook} Kaggle}\label{perbandingan-dengan-notebook-kaggle}
+
+Bagian kesimpulan notebook Kaggle menyoroti Extra Trees (76,4\%) dan Gradient Boosting (77,1\%) pada varian akhirnya. Pemetaan kategori, aturan seleksi fitur, dan versi pustaka berbeda dalam implementasi ini. Angka dari Kaggle digunakan sebagai acuan pembahasan \cite{thatipelli}.
+
+\section{Kesimpulan}\label{kesimpulan}
+
+Dari 13 kombinasi, Extra Trees dengan varian Fitur awal mencatat akurasi tertinggi, 77,46\%. Varian kepentingan dan korelasi mencapai akurasi hingga 75,51\% dengan 21 fitur. Pelatihan tercepat adalah Extra Trees pada varian Kepentingan dan korelasi, yaitu 0,404 detik.
+
+Evaluasi ini mengukur performa model pada satu pasangan data latih dan data uji. Pengujian pada jaringan dengan distribusi trafik berbeda diperlukan untuk menilai sejauh mana hasil tersebut dapat diterapkan. Kode, grafik, dan panduan menjalankan ulang eksperimen tersedia di repositori \cite{repository}.
+
+\clearpage
+\section{Daftar Pustaka}
+\begin{singlespace}
+  \begin{otherlanguage}{english}
+    \renewcommand*{\bibfont}{\normalfont\small}
+    \raggedright
+    \setlength{\bibitemsep}{0.05\baselineskip}
+    \printbibliography[heading=none]
+  \end{otherlanguage}
+\end{singlespace}
+
+\end{document}
