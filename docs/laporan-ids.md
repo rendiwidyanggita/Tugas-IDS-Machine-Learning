@@ -4,6 +4,7 @@ author-meta: "Rendi Widya Anggita"
 lang: id
 papersize: a4
 fontsize: 11pt
+mainfont: Times New Roman
 geometry: margin=24mm
 colorlinks: true
 linkcolor: MidnightBlue
